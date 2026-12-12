@@ -1,0 +1,33 @@
+# HMR-Net final setting for the DIOR result (Table I).
+# Identical to hmrnet_final.yaml, except that DIOR is trained on the seen-class images of the predefined
+# DIOR seen/unseen split: every trainval image that contains airport, basketball court, ground track field
+# or windmill is left out (8,725 trainval images remain). Testing uses the full DIOR test set (all 20 classes).
+#
+#   python tools/make_dior_seen.py            # writes data/coco/dior_trainval_seen.json
+#   python tools/train.py --config configs/hmrnet_final_dior.yaml
+#   bash scripts/eval_final.sh configs/hmrnet_final_dior.yaml work_dirs/hmrnet_final_dior/final.pth
+
+_base_: hmrnet_final.yaml
+work_dir: work_dirs/hmrnet_final_dior
+
+datasets:
+  - name: DIOR
+    train_ann: data/coco/dior_trainval_seen.json
+    train_img: data/DIOR
+    test_ann: data/coco/dior_test.json
+    test_img: data/DIOR
+  - name: DOTA
+    train_ann: data/coco/dota_train_ov.json
+    train_img: data/coco
+    test_ann: data/coco/dota_val.json
+    test_img: data/coco
+  - name: xView
+    train_ann: data/coco/xview_train_ov.json
+    train_img: data/coco
+    test_ann: data/coco/xview_test.json
+    test_img: data/coco
+  - name: NWPU
+    train_ann: data/coco/nwpu_train.json
+    train_img: data/NWPU-VHR-10
+    test_ann: data/coco/nwpu_test.json
+    test_img: data/NWPU-VHR-10

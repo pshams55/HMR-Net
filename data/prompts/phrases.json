@@ -1,0 +1,9 @@
+{
+  "storage tank": ["round storage tanks in an industrial area"],
+  "ship": ["ships docked at a harbour", "a vessel on open water"],
+  "airplane": ["airplanes parked at an airport apron"],
+  "vehicle": ["cars parked beside a building", "vehicles on a road"],
+  "tennis court": ["tennis courts next to a sports field"],
+  "harbor": ["a harbour with boats along the pier"],
+  "bridge": ["a bridge crossing a river"]
+}

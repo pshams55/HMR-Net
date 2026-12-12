@@ -1,0 +1,178 @@
+# HMR-Net, multi-domain training on DIOR + DOTA + xView + NWPU (final setting).
+# Used for the DOTA, xView and NWPU results (Tables II-IV).
+# The DIOR result (Table I) uses configs/hmrnet_final_dior.yaml (same setting, DIOR seen-class images only).
+#
+#   python tools/train.py --config configs/hmrnet_final.yaml
+#   bash scripts/eval_final.sh configs/hmrnet_final.yaml work_dirs/hmrnet_final/final.pth
+
+seed: 42
+work_dir: work_dirs/hmrnet_final
+
+datasets:
+  - name: DIOR
+    train_ann: data/coco/dior_trainval.json
+    train_img: data/DIOR
+    test_ann: data/coco/dior_test.json
+    test_img: data/DIOR
+  - name: DOTA                                   # DOTA-v1.0; training tiles overlap (stride 600), test = val split
+    train_ann: data/coco/dota_train_ov.json
+    train_img: data/coco
+    test_ann: data/coco/dota_val.json
+    test_img: data/coco
+  - name: xView                                  # 60 classes merged into 15 parent classes (label_aliases)
+    train_ann: data/coco/xview_train_ov.json
+    train_img: data/coco
+    test_ann: data/coco/xview_test.json
+    test_img: data/coco
+  - name: NWPU
+    train_ann: data/coco/nwpu_train.json
+    train_img: data/NWPU-VHR-10
+    test_ann: data/coco/nwpu_test.json
+    test_img: data/NWPU-VHR-10
+
+train_datasets: [DIOR, DOTA, xView, NWPU]
+test_datasets: [DIOR, DOTA, xView, NWPU]
+
+# Class names that denote the same category are merged into one unified label.
+# The xView entries map the 60 fine-grained classes to their parent classes.
+label_aliases:
+  plane: airplane
+  baseballfield: baseball diamond
+  basketballcourt: basketball court
+  groundtrackfield: ground track field
+  storagetank: storage tank
+  tenniscourt: tennis court
+  golffield: golf field
+  trainstation: train station
+  Fixed-wing Aircraft: aircraft
+  Small Aircraft: aircraft
+  Cargo Plane: aircraft
+  Small Car: passenger vehicle
+  Bus: passenger vehicle
+  Pickup Truck: truck
+  Utility Truck: truck
+  Cargo Truck: truck
+  Truck w/Box: truck
+  Truck Tractor: truck
+  Trailer: truck
+  Truck w/Flatbed: truck
+  Truck w/Liquid: truck
+  Crane Truck: truck
+  Passenger Car: railway vehicle
+  Cargo Car: railway vehicle
+  Flat Car: railway vehicle
+  Tank car: railway vehicle
+  Locomotive: railway vehicle
+  Motorboat: maritime vessel
+  Sailboat: maritime vessel
+  Tugboat: maritime vessel
+  Barge: maritime vessel
+  Fishing Vessel: maritime vessel
+  Ferry: maritime vessel
+  Yacht: maritime vessel
+  Container Ship: maritime vessel
+  Oil Tanker: maritime vessel
+  Tower crane: engineering vehicle
+  Container Crane: engineering vehicle
+  Reach Stacker: engineering vehicle
+  Straddle Carrier: engineering vehicle
+  Mobile Crane: engineering vehicle
+  Dump Truck: engineering vehicle
+  Haul Truck: engineering vehicle
+  Scraper/Tractor: engineering vehicle
+  Front loader/Bulldozer: engineering vehicle
+  Excavator: engineering vehicle
+  Cement Mixer: engineering vehicle
+  Ground Grader: engineering vehicle
+  Hut/Tent: building
+  Shed: building
+  Aircraft Hangar: building
+  Damaged Building: building
+  Facility: building
+  Construction Site: building
+
+model:
+  init: coco                     # backbone, FPN, RPN and box head from torchvision's COCO Faster R-CNN R50-FPN
+  input_size: 800
+  pretrained_backbone: true
+  trainable_layers: 3
+  nms_thresh: 0.5
+  score_thresh: 0.05
+  detections_per_img: 300
+  head: closed
+  joint_dim: 512
+  text_dim: 512
+  anchor_sizes: [16, 32, 64, 128, 256]
+  rpn_pre_nms_top_n_train: 2000
+  rpn_post_nms_top_n_train: 2000
+  rpn_pre_nms_top_n_test: 2000
+  rpn_post_nms_top_n_test: 2000
+  domain_routing:
+    num_experts: 6
+    embedding_dim: 256
+    router_hidden: 256
+    tau: 1.0
+    distill_temperature: 2.0
+    top_k: 1
+    ref_level: '3'
+    residual: true
+  scene_routing:
+    max_experts: 8
+    min_regions: 2
+    theta_init: 1.0
+    adaptive: true
+    fixed_regions: 6
+    ref_level: '2'
+    zero_init: true
+    ru_embed_source: fused
+  cem:
+    enabled: true
+    max_alignments: 16
+    prompt_bank: data/prompts/clip_vitb32_xview_parent.pt   # python tools/encode_prompts.py --config configs/hmrnet_final.yaml
+    clip_model: openai/clip-vit-base-patch32
+    template: 'an aerial image of a {}.'
+    phrases_file: null
+    loss: contrastive
+    temperature: 0.1
+
+loss_weights:
+  route: 1.0
+  distill: 1.0
+  align: 0.1
+  coh: 0.1
+
+augment:
+  hflip: 0.5
+  vflip: 0.5
+  rot90: 0.5
+  scale_range: [0.8, 1.2]
+  per_dataset:                   # tiles are rescaled, then randomly cropped to 800x800
+    DOTA:
+      scale_range: [0.8, 2.0]
+    xView:
+      scale_range: [0.8, 2.0]
+
+train:
+  epochs: 72
+  lr: 0.01
+  momentum: 0.9
+  weight_decay: 0.0001
+  lr_steps: [48, 66]
+  lr_gamma: 0.1
+  batch_size_per_gpu: 8          # total batch size 8 (results were obtained on a single GPU)
+  num_workers: 8
+  amp: true
+  grad_clip: 10.0
+  log_interval: 100
+  save_interval: 8
+  embedding_init_images: 500
+  stages:                        # stage 1: epochs 0-8, stage 2 (domain routing): 9-23, stage 3 (scene routing + CEM): 24-71
+    domain_start: 9
+    scene_start: 24
+  warmup_iters: 500
+  repeat_factor_threshold: 0.01
+  repeat_factor_per_dataset: true
+
+zsd:
+  enabled: false
+  unseen_classes: []
