@@ -15,11 +15,6 @@ def read_categories(ann_file):
 
 
 class LabelSpace:
-    """Unified label space over several datasets.
-
-    Category names are normalised and optionally merged through an alias table
-    (e.g. {"plane": "airplane"}). Unified labels start at 1; 0 is background.
-    """
 
     def __init__(self, dataset_categories, aliases=None):
         aliases = {normalize_name(k): normalize_name(v) for k, v in (aliases or {}).items()}
