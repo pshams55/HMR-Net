@@ -68,12 +68,6 @@ bash scripts/eval_final.sh configs/hmrnet_final.yaml      work_dirs/hmrnet_final
 bash scripts/eval_final.sh configs/hmrnet_final_dior.yaml work_dirs/hmrnet_final_dior/final.pth
 ```
 
-Protocol: COCO AP (AP, AP50, AP75, APS < 32x32, APM 32-64, APL > 64 pixels) with up to 300 detections per
-image; horizontal-flip test-time augmentation on all datasets, plus zoom test-time augmentation (3x3
-overlapping 400x400 crops of each tile) on DOTA and xView. DOTA objects marked *difficult* are ignored and
-empty validation tiles are excluded. The DIOR number is taken from the `hmrnet_final_dior` model and the
-DOTA, xView and NWPU numbers from the `hmrnet_final` model.
-
 
 ## Inference with text prompts
 
