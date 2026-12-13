@@ -77,11 +77,7 @@ class HungarianMatcher(nn.Module):
 
 
 class DETRHead(nn.Module):
-    """Query-based detection head on the routed feature map o.
-
-    Transformer encoder-decoder with object queries, set prediction trained with Hungarian
-    matching (classification + L1 + GIoU). Labels use index 0 as "no object".
-    """
+    
 
     def __init__(self, in_channels, num_classes, hidden_dim=256, num_queries=100, nheads=8,
                  enc_layers=6, dec_layers=6, dim_feedforward=2048, dropout=0.1, eos_coef=0.1,
