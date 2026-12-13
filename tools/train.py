@@ -4,8 +4,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from hmrnet.engine import train  # noqa: E402
-from hmrnet.utils import load_config  # noqa: E402
+from hmrnet.engine import train  
+from hmrnet.utils import load_config 
 
 
 def main():
