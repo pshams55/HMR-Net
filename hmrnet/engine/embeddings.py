@@ -6,11 +6,7 @@ from ..data.datasets import collate_fn
 
 @torch.no_grad()
 def dataset_mean_feature(model, dataset, device, max_images=500, batch_size=8, num_workers=4):
-    """Average of the pooled backbone features over (a subset of) a dataset.
-
-    Labels are not used, so the same routine initialises the embedding of an unseen
-    target dataset from its unlabeled images.
-    """
+    
     if max_images and len(dataset) > max_images:
         g = torch.Generator().manual_seed(0)
         idx = torch.randperm(len(dataset), generator=g)[:max_images].tolist()
