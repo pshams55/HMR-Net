@@ -7,11 +7,7 @@ from scipy.optimize import linear_sum_assignment
 
 
 class ConditionalExpertModule(nn.Module):
-    """Aligns RU-level visual embeddings with text prompt embeddings (Eqs. 17-20).
-
-    P_v and P_t project both modalities into a shared space; the RU-prompt assignment is
-    the one-to-one matching that maximises the total similarity (Hungarian algorithm).
-    """
+    
 
     def __init__(self, vis_dim, text_dim, embed_dim=512, max_alignments=16, loss="cosine", temperature=0.1):
         super().__init__()
@@ -34,17 +30,12 @@ class ConditionalExpertModule(nn.Module):
 
     @staticmethod
     def hungarian(S):
-        """pi_hat = argmax_pi sum S * pi over one-to-one assignments (Eq. 20)."""
+        
         rows, cols = linear_sum_assignment(-S.detach().float().cpu().numpy())
         return torch.as_tensor(rows, device=S.device), torch.as_tensor(cols, device=S.device)
 
     def alignment_loss(self, ru_embed, ru_valid, prompt_embeds, num_positive=None):
-        """L_align = -sum_{r,m} S_{r,m} pi_hat_{r,m} (Eq. 19), averaged over matched pairs.
-
-        ru_embed: (B, E_S, C); ru_valid: (B, E_S) bool; prompt_embeds: list of (M_b, D), prompts of
-        classes present in the image first; num_positive: list of how many leading prompts are present
-        classes (needed by the contrastive loss; None = all prompts can be matched).
-        """
+        
         losses = []
         for b, t in enumerate(prompt_embeds):
             if t is None or t.numel() == 0:
@@ -84,13 +75,7 @@ class ConditionalExpertModule(nn.Module):
 
 
 class PromptGuidedPredictor(nn.Module):
-    """Box predictor whose classifier compares RoI features with text embeddings.
-
-    Class logits are cosine similarities between projected RoI features and the current
-    class prompt embeddings, plus a learned background embedding. Swapping the prompt
-    embeddings at inference changes the label space without retraining. Box regression
-    is class-agnostic so that it also applies to unseen classes.
-    """
+    
 
     def __init__(self, in_channels, text_dim, embed_dim=512, init_logit_scale=1 / 0.07):
         super().__init__()
