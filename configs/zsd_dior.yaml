@@ -12,5 +12,4 @@ model:
 
 zsd:
   enabled: true
-  unseen_classes: []   # fill with the DIOR unseen classes of the seen/unseen split
-                       # (airport, basketball court, ground track field, windmill)
+  unseen_classes: []   
