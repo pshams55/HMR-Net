@@ -37,15 +37,7 @@ def _crop_origins(size, crop, stride):
 @torch.no_grad()
 def tta_detect(model, images, ds_ids, modes, nms_thresh=0.5, keep=100, zoom_crop=400, zoom_stride=200,
                edge=3.0, chunk=6):
-    """Test-time augmentation for one batch; returns one {boxes, scores, labels} dict per image.
-
-    modes: subset of {"flip", "zoom"}. The plain image is always included.
-      flip - horizontally flipped image.
-      zoom - overlapping zoom_crop x zoom_crop sub-crops (stride zoom_stride); the detector resizes each
-             to its input size (800), i.e. small objects are seen enlarged. Boxes cut by an inner crop
-             border are dropped (an overlapping crop or the plain pass contains the whole object).
-    All passes are merged with class-wise NMS (nms_thresh) and the top ``keep`` are kept.
-    """
+    
     from torchvision.ops import batched_nms
 
     outs = []
@@ -84,13 +76,7 @@ def tta_detect(model, images, ds_ids, modes, nms_thresh=0.5, keep=100, zoom_crop
 
 @torch.no_grad()
 def predict(model, loader, device, head=None, valid_labels=None, keep_top=None, tta=None):
-    """Runs the model and returns COCO-style results with unified label ids.
-
-    keep_top: after dropping labels outside ``valid_labels`` keep at most this many detections per
-    image (highest scores). Used together with a larger detector top-k so that detections of classes
-    the test set does not have do not take slots away from valid ones.
-    tta: None or dict of tta_detect keyword arguments (``modes`` required).
-    """
+    
     model.eval()
     results = []
     for images, targets, ds_ids in loader:
@@ -141,8 +127,7 @@ def _mean_valid(x):
 
 
 def detection_metrics(dataset, results, max_dets=100):
-    """AP, AP50, AP75, APS, APM, APL and their average (as reported in Tables I-VIII).
-    max_dets: detections per image counted by COCOeval (COCO default 100)."""
+    
     if not results:
         return {k: 0.0 for k in ["AP", "AP50", "AP75", "APS", "APM", "APL", "Avg"]}
     ev = _cocoeval(_coco_gt(dataset), results, max_dets=(1, 10, max_dets))
@@ -161,7 +146,7 @@ def detection_metrics(dataset, results, max_dets=100):
 
 
 def zsd_metrics(dataset, results):
-    """Recall@100 at IoU 0.4/0.5/0.6 and mAP at IoU 0.5 on unseen-only test images."""
+    
     if not results:
         return {"RE@100_0.4": 0.0, "RE@100_0.5": 0.0, "RE@100_0.6": 0.0, "mAP": 0.0}
     gt = _coco_gt(dataset)
