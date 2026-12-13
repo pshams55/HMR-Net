@@ -75,11 +75,11 @@ empty validation tiles are excluded. The DIOR number is taken from the `hmrnet_f
 DOTA, xView and NWPU numbers from the `hmrnet_final` model.
 
 
-## Inference with free-text prompts
+## Inference with text prompts
 
 ```bash
 python tools/infer.py --config configs/zsd_dior.yaml --checkpoint work_dirs/zsd_dior/final.pth \
-    --dataset DIOR --images demo/images/nwpu_277.jpg --prompts "windmill, solar panel beside car"
+    --dataset DIOR --images demo/images/nwpu_277.jpg --prompts "windmill, solar panel"
 ```
 
 Prompts that are not in the cached bank are encoded with the frozen CLIP text encoder.
