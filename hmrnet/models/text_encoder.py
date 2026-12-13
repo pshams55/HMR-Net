@@ -4,8 +4,7 @@ DEFAULT_TEMPLATE = "an aerial image of a {}."
 
 
 class FrozenCLIPTextEncoder:
-    """Frozen CLIP text encoder. Embeddings are usually cached to disk with
-    tools/encode_prompts.py so that training does not need to load CLIP."""
+    
 
     def __init__(self, model_name="openai/clip-vit-base-patch32", device="cpu"):
         from transformers import CLIPModel, CLIPTokenizer
@@ -26,7 +25,6 @@ class FrozenCLIPTextEncoder:
 
 
 class PromptBank:
-    """Maps prompt strings to cached text embeddings."""
 
     def __init__(self, embeddings):
         self.embeddings = embeddings                              # dict: prompt -> (D,) tensor
