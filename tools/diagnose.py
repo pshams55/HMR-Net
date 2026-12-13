@@ -1,13 +1,3 @@
-"""Diagnostics for DOTA / xView: how much do test-time zoom, flip, the 100-detection cap,
-DOTA 'difficult' objects and empty tiles change the score of a trained checkpoint?
-
-Inference variants (the model input is always resized to model.input_size, e.g. 800):
-  full  - the 800x800 tile as is (standard)
-  flip  - full + horizontally flipped tile
-  zoom  - full + 3x3 overlapping 400x400 sub-crops (stride 200), each upscaled 2x by the detector
-  fz    - full + flip + zoom
-Detections of all passes are merged with class-wise NMS and the top --keep are kept per tile.
-"""
 import argparse
 import glob
 import json
@@ -20,11 +10,11 @@ from torchvision.ops import batched_nms
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from hmrnet.data import build_dataset  # noqa: E402
-from hmrnet.data.datasets import dataset_index  # noqa: E402
-from hmrnet.engine import build_model_and_labels  # noqa: E402
-from hmrnet.engine.evaluator import _coco_gt, _cocoeval, _mean_valid  # noqa: E402
-from hmrnet.utils import load_config  # noqa: E402
+from hmrnet.data import build_dataset  
+from hmrnet.data.datasets import dataset_index  
+from hmrnet.engine import build_model_and_labels  
+from hmrnet.engine.evaluator import _coco_gt, _cocoeval, _mean_valid  
+from hmrnet.utils import load_config  
 
 VARIANTS = ["full", "flip", "zoom", "fz"]
 
@@ -38,7 +28,7 @@ def crops(size, crop, stride):
 
 @torch.no_grad()
 def run(model, img, ds_id, zoom_crop, zoom_stride, edge, tta=True):
-    """Returns dict pass-name -> (boxes, scores, labels) in tile coordinates."""
+    
     H, W = img.shape[-2:]
     ims, meta = [img, img.flip(-1)], [("full", 0, 0, False), ("flip", 0, 0, True)]
     if not tta:
@@ -56,7 +46,7 @@ def run(model, img, ds_id, zoom_crop, zoom_stride, edge, tta=True):
                 b = torch.stack([W - b[:, 2], b[:, 1], W - b[:, 0], b[:, 3]], -1)
             if name == "zoom":
                 c = zoom_crop
-                # drop boxes cut by an inner crop border; an overlapping crop or the full pass has them
+                
                 cut = ((b[:, 0] < edge) & (x0 > 0)) | ((b[:, 1] < edge) & (y0 > 0)) | \
                       ((b[:, 2] > c - edge) & (x0 + c < W)) | ((b[:, 3] > c - edge) & (y0 + c < H))
                 b, s, l = b[~cut], s[~cut], l[~cut]
@@ -74,7 +64,7 @@ def merge(parts, keep, nms):
 
 
 def dota_difficult(dota_root, tile=800, min_visible=0.5):
-    """file_name stem_x0_y0 -> list of clipped difficult boxes (same rules as tools/convert_dota.py)."""
+    
     from hmrnet.data.coco_writer import clip_box_to_tile
     out = {}
     for f in glob.glob(os.path.join(dota_root, "labelTxt*", "*.txt")):
@@ -182,7 +172,7 @@ def main():
                             float(x[x > -1].mean() * 100) if (x > -1).any() else -1
                     rep["per_class_full@100"] = per
 
-        # protocol variants (diagnostic only)
+        
         md = (1, 10, args.max_dets)
         K = args.max_dets
         nonempty = {im["id"] for im in gt["images"] if any(a["image_id"] == im["id"] for a in gt["annotations"])}
