@@ -3,7 +3,6 @@ import os
 
 
 class CocoWriter:
-    """Accumulates images and horizontal boxes and writes a COCO-format json file."""
 
     def __init__(self, class_names):
         self.categories = [{"id": i + 1, "name": n} for i, n in enumerate(class_names)]
@@ -47,11 +46,7 @@ def clip_box_to_tile(box, x0, y0, size, min_visible):
 
 
 def tile_origins(length, size, stride=None):
-    """Tile origins along one axis.
 
-    stride None (or >= size): non-overlapping tiles; the last tile is padded when the image is smaller.
-    stride < size: overlapping tiles (training data only); the last tile is aligned to the image end.
-    """
     if stride is None or stride >= size:
         return list(range(0, max(length, 1), size))
     if length <= size:
