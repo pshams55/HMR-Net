@@ -1,4 +1,3 @@
-"""NWPU VHR-10 -> COCO json with a seeded image-level train/test split."""
 import argparse
 import glob
 import json
@@ -11,7 +10,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from hmrnet.data.coco_writer import CocoWriter  # noqa: E402
+from hmrnet.data.coco_writer import CocoWriter  
 
 NWPU_CLASSES = ["airplane", "ship", "storage tank", "baseball diamond", "tennis court",
                 "basketball court", "ground track field", "harbor", "bridge", "vehicle"]
