@@ -9,19 +9,13 @@ from .experts import ConvExpert
 
 
 class SceneExpertRouting(nn.Module):
-    """Second routing stage: split each feature map into routing units (RUs) and send
-    each RU to a scene expert (Eqs. 10-16).
-
-    The partition is computed on the reference pyramid level and resized (nearest) to the
-    other levels, so all levels share the same spatial routing.
-    """
+    
 
     def __init__(self, channels, max_experts=8, min_regions=2, theta_init=1.0,
                  adaptive=True, fixed_regions=6, ref_level="2", expert_hidden=None, zero_init=True,
                  ru_embed_source="expert"):
         super().__init__()
         # Gamma pools either the expert output f_e(x) ("expert") or the routed feature x + f_e(x)
-        # ("fused"). With zero-initialised residual experts f_e(x) starts at 0, so "expert" RU
         # embeddings carry no content at the start of stage 3.
         if ru_embed_source not in ("expert", "fused"):
             raise ValueError(f"unknown ru_embed_source {ru_embed_source!r}")
@@ -39,14 +33,14 @@ class SceneExpertRouting(nn.Module):
 
     @staticmethod
     def feature_entropy(f, eps=1e-8):
-        """Channel entropy of non-negative activations, normalised by log(c') (Eq. 10)."""
+        
         s = f.clamp_min(0).sum(dim=(2, 3))
         p = s / s.sum(dim=1, keepdim=True).clamp_min(eps)
         ent = -(p * torch.log(p.clamp_min(eps))).sum(dim=1)
         return ent / math.log(f.shape[1])
 
     def num_regions(self, f):
-        """R = round(2 + sigmoid(theta_R * entropy) * (E_S - 2)) (Eq. 11)."""
+        
         if not self.adaptive:
             return torch.full((f.shape[0],), self.fixed_regions, dtype=torch.long, device=f.device)
         ent = self.feature_entropy(f)
@@ -55,7 +49,7 @@ class SceneExpertRouting(nn.Module):
 
     @staticmethod
     def coherence_loss(P):
-        """Squared difference between routing scores of 4-neighbouring pixels (Eq. 16)."""
+        
         dh = (P[:, :, 1:, :] - P[:, :, :-1, :]).pow(2).sum(dim=1)
         dw = (P[:, :, :, 1:] - P[:, :, :, :-1]).pow(2).sum(dim=1)
         return dh.mean() + dw.mean()
@@ -63,7 +57,7 @@ class SceneExpertRouting(nn.Module):
     def partition(self, f):
         B = f.shape[0]
         R = self.num_regions(f)
-        P = F.softmax(self.omega(f), dim=1)                      # (B, E_S, h, w), Eq. (12)
+        P = F.softmax(self.omega(f), dim=1)                      
 
         # Keep the top-R experts ranked by their global score sum_{x,y} P(x, y, r).
         order = P.sum(dim=(2, 3)).argsort(dim=1, descending=True)
@@ -72,22 +66,22 @@ class SceneExpertRouting(nn.Module):
         active.scatter_(1, order, rank < R.unsqueeze(1))
 
         P_active = P * active[:, :, None, None]
-        r_xy = P_active.argmax(dim=1)                             # Eq. (13)
+        r_xy = P_active.argmax(dim=1)                             
         hard = F.one_hot(r_xy, self.E).permute(0, 3, 1, 2).to(P.dtype)
         soft = P_active / P_active.sum(dim=1, keepdim=True).clamp_min(1e-8)
-        M = hard + soft - soft.detach()                           # straight-through masks, Eq. (14)
+        M = hard + soft - soft.detach()                           
         return P, M, hard, active, R
 
     def forward(self, feats, compute_coherence=False):
         f_ref = feats[self.ref_level]
         P, M, hard, active, R = self.partition(f_ref)
-        used = active & (hard.sum(dim=(2, 3)) > 0)                # RUs that own at least one pixel
+        used = active & (hard.sum(dim=(2, 3)) > 0)                
 
         fused = OrderedDict()
         ru_embed = None
         for name, x in feats.items():
             M_l = M if x.shape[-2:] == M.shape[-2:] else F.interpolate(M, size=x.shape[-2:], mode="nearest")
-            out = x.clone()                                        # residual path of the fusion Phi
+            out = x.clone()                                        
             for e in range(self.E):
                 idx = used[:, e].nonzero(as_tuple=True)[0]
                 if idx.numel() == 0:
