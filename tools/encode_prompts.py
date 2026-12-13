@@ -7,9 +7,9 @@ import torch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from hmrnet.data import LabelSpace  # noqa: E402
-from hmrnet.models.text_encoder import DEFAULT_TEMPLATE, FrozenCLIPTextEncoder, PromptBank  # noqa: E402
-from hmrnet.utils import load_config  # noqa: E402
+from hmrnet.data import LabelSpace  
+from hmrnet.models.text_encoder import DEFAULT_TEMPLATE, FrozenCLIPTextEncoder, PromptBank  
+from hmrnet.utils import load_config  
 
 
 def main():
