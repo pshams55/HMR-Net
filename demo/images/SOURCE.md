@@ -15,7 +15,3 @@ were not seen during training. Together they cover all 10 NWPU classes.
 
 **Source:** NWPU VHR-10, obtained from the Hugging Face mirror `torchgeo/vhr10`
 (redistributed without modification from the original release). License: CC BY-NC 4.0.
-
-G. Cheng, P. Zhou, and J. Han, "Learning rotation-invariant convolutional neural networks for
-object detection in VHR optical remote sensing images," IEEE Trans. Geosci. Remote Sens.,
-vol. 54, no. 12, pp. 7405–7415, 2016.
