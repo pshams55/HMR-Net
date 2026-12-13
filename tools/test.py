@@ -8,11 +8,11 @@ from torch.utils.data import DataLoader
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from hmrnet.data import build_dataset, collate_fn  # noqa: E402
-from hmrnet.data.datasets import dataset_index, unseen_labels  # noqa: E402
-from hmrnet.engine import (HeadLabels, build_model_and_labels, detection_metrics, expert_usage,  # noqa: E402
+from hmrnet.data import build_dataset, collate_fn  
+from hmrnet.data.datasets import dataset_index, unseen_labels  
+from hmrnet.engine import (HeadLabels, build_model_and_labels, detection_metrics, expert_usage,  
                            init_dataset_embeddings, predict, zsd_metrics)
-from hmrnet.utils import load_config  # noqa: E402
+from hmrnet.utils import load_config  
 
 
 def main():
@@ -57,7 +57,7 @@ def main():
         ds = build_dataset(cfg, label_space, name, "test")
         idx = dataset_index(cfg, name)
         if name not in cfg["train_datasets"] and args.stage >= 2:
-            # Unseen target domain: embedding from unlabeled target images, kept fixed.
+            
             init_dataset_embeddings(model, {idx: ds}, device,
                                     max_images=cfg["train"].get("embedding_init_images", 500),
                                     freeze=True, num_workers=args.workers)
