@@ -8,12 +8,7 @@ from .experts import ConvExpert
 
 
 class DatasetEmbedding(nn.Module):
-    """Latent embedding z_i per dataset.
-
-    Rows are initialised from average-pooled backbone features of each dataset and then
-    trained jointly. Rows marked as frozen (e.g. a held-out target dataset) receive no
-    gradient and keep the value computed from unlabeled target images.
-    """
+    
 
     def __init__(self, num_datasets, dim):
         super().__init__()
@@ -37,10 +32,7 @@ class DatasetEmbedding(nn.Module):
 
 
 class DomainRouter(nn.Module):
-    """Routing function G([u, z]) of Eq. (5).
-
-        x = LN([u, z]);  h = ReLU(x W1 + b1);  g = softmax((x W_skip + h W2 + b2) / tau)
-    """
+    
 
     def __init__(self, feat_dim, emb_dim, num_experts, hidden_dim=256, tau=1.0):
         super().__init__()
@@ -59,12 +51,7 @@ class DomainRouter(nn.Module):
 
 
 class DomainExpertRouting(nn.Module):
-    """First routing stage: image-level top-1 assignment to one of E_G domain experts.
-
-    The routing decision is made once per image from the reference pyramid level and the
-    selected expert is applied to every pyramid level. Cross-expert knowledge distillation
-    (CEKD, Eqs. 7-9) is computed on the reference level.
-    """
+    
 
     def __init__(self, channels, num_datasets, num_experts=6, emb_dim=None, router_hidden=256,
                  tau=1.0, distill_temperature=2.0, ref_level="3", top_k=1, expert_hidden=None,
@@ -83,15 +70,11 @@ class DomainExpertRouting(nn.Module):
 
     @staticmethod
     def descriptor(feats, ref_level):
-        """psi(v): global average pooling of the reference level."""
+        
         return feats[ref_level].mean(dim=(2, 3))
 
     def _apply_selected(self, x, assign, gate):
-        """Run each image through its assigned expert only.
-
-        The output is multiplied by gate / gate.detach() (value 1) so that the router
-        receives a gradient while each expert only sees its own samples.
-        """
+        
         out = torch.zeros_like(x)
         scale = (gate / gate.detach()).view(-1, 1, 1, 1)
         for e in assign.unique().tolist():
@@ -133,7 +116,7 @@ class DomainExpertRouting(nn.Module):
         return routed, aux
 
     def cekd_loss(self, x, student_out):
-        """KL(p_teacher || p_student) with softmax over the channel dimension (Eqs. 7-9)."""
+        
         with torch.no_grad():
             ensemble = torch.stack([expert(x) for expert in self.experts], dim=0).mean(dim=0)
             if self.residual:
@@ -145,6 +128,6 @@ class DomainExpertRouting(nn.Module):
 
     @staticmethod
     def routing_balance_loss(probs):
-        """L_route = sum_e (p_bar_e - 1/E_G)^2 (Eq. 22), p_bar_e averaged over the batch."""
+        
         p_bar = probs.mean(dim=0)
         return ((p_bar - 1.0 / probs.shape[1]) ** 2).sum()
