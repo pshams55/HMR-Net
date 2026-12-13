@@ -1,4 +1,3 @@
-"""DIOR (horizontal boxes, VOC xml) -> COCO json. Images stay in place (800x800)."""
 import argparse
 import os
 import sys
