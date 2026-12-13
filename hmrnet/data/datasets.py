@@ -13,11 +13,7 @@ Image.MAX_IMAGE_PIXELS = None
 
 
 class CocoDetection(Dataset):
-    """COCO-format detection dataset that returns unified labels and its dataset index.
-
-    Every converted benchmark (DIOR, DOTA tiles, xView tiles, NWPU) is stored in this
-    format by the scripts in tools/.
-    """
+    
 
     def __init__(self, ann_file, img_root, dataset_index, label_map, transforms=None,
                  exclude_labels=None, image_filter=None, keep_empty=True):
@@ -124,15 +120,7 @@ def _repeat_factors(per_image, threshold):
 
 
 def repeat_factors(parts, threshold, per_dataset=False):
-    """LVIS repeat-factor sampling weights for a list of CocoDetection datasets (concatenated order).
-
-    f_c = fraction of training images containing class c; r_c = max(1, sqrt(threshold / f_c));
-    an image's weight is the largest r_c over the classes it contains.
-
-    per_dataset: class frequencies are computed within each dataset and each dataset's weights are
-    rescaled to mean 1, so every dataset keeps its share of the samples (rare classes are only
-    oversampled within their own dataset).
-    """
+    
     per_part = [[{ds.label_map[a["category_id"]] for a in ds.anns[info["id"]]} for info in ds.images]
                 for ds in parts]
     if not per_dataset:
