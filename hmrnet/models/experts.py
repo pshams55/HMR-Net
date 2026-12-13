@@ -2,15 +2,7 @@ import torch.nn as nn
 
 
 class ConvExpert(nn.Module):
-    """Lightweight expert: three 3x3 conv layers with BatchNorm.
-
-    residual=False (original): every layer is Conv-BN-ReLU, so outputs are non-negative and
-    the expert output replaces its input.
-    residual=True: the last layer is Conv-BN without ReLU and its BN scale is initialised to
-    zero, so the expert outputs exactly 0 at initialisation. Used as a residual branch
-    (x + expert(x)), the routed features then start identical to the pretrained detector's
-    features and the expert learns a correction (same idea as zero-init residual blocks).
-    """
+    
 
     def __init__(self, in_channels, out_channels=None, hidden_channels=None, num_layers=3, residual=False):
         super().__init__()
