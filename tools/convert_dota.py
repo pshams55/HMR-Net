@@ -1,4 +1,3 @@
-"""DOTA-v1.0 -> 800x800 non-overlapping tiles with horizontal boxes in COCO json."""
 import argparse
 import glob
 import os
@@ -8,7 +7,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from hmrnet.data.coco_writer import CocoWriter, clip_box_to_tile, tile_origins  # noqa: E402
+from hmrnet.data.coco_writer import CocoWriter, clip_box_to_tile, tile_origins  
 
 Image.MAX_IMAGE_PIXELS = None
 
@@ -25,7 +24,7 @@ def read_label_file(path, skip_difficult):
         for line in f:
             parts = line.strip().split()
             if len(parts) < 9:
-                continue                                          # header lines (imagesource, gsd)
+                continue                                          
             xs = [float(v) for v in parts[0:8:2]]
             ys = [float(v) for v in parts[1:8:2]]
             cls = parts[8]
