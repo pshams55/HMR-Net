@@ -17,11 +17,7 @@ from .embeddings import init_dataset_embeddings
 
 
 class HeadLabels:
-    """Maps unified labels to classifier indices and back.
-
-    With the prompt-guided head under the zero-shot protocol the classifier only knows
-    the seen classes, so labels are remapped to a contiguous range.
-    """
+    
 
     def __init__(self, labels):
         self.labels = list(labels)
