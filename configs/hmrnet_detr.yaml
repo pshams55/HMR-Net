@@ -1,12 +1,10 @@
-# HMR-Net with a query-based (DETR-style) detection head instead of Faster R-CNN.
-# The routing architecture is unchanged; the fused feature map o is fed to the transformer.
 _base_: hmrnet_final.yaml
 work_dir: work_dirs/hmrnet_detr
 
 model:
   detector: detr
   detr:
-    level: "3"            # FPN level of the routed features passed to the transformer
+    level: "3"         
     hidden_dim: 256
     num_queries: 100
     nheads: 8
