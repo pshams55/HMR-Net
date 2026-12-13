@@ -1,10 +1,3 @@
-"""Seen-class DIOR training set for configs/hmrnet_final_dior.yaml.
-
-Drops every DIOR trainval image that contains one of the four unseen classes of the predefined DIOR
-seen/unseen split (airport, basketball court, ground track field, windmill).
-
-usage: python tools/make_dior_seen.py [--src data/coco/dior_trainval.json] [--out data/coco/dior_trainval_seen.json]
-"""
 import argparse
 import json
 
