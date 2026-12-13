@@ -43,7 +43,7 @@ class RandomVerticalFlip:
 
 
 class RandomRotate90:
-    """Rotation by a random multiple of 90 degrees (keeps horizontal boxes exact)."""
+    
 
     def __init__(self, p=0.5):
         self.p = p
@@ -63,7 +63,7 @@ class RandomRotate90:
 
 
 class RandomScaleCrop:
-    """Random rescaling followed by a crop or pad back to a fixed square size."""
+    
 
     def __init__(self, size=800, scale_range=(0.8, 1.2), min_visible=0.5):
         self.size = size
@@ -96,8 +96,7 @@ class RandomScaleCrop:
 
 
 def build_train_transforms(cfg, dataset_name=None):
-    """Training augmentation. ``augment.per_dataset.<name>`` overrides keys for one dataset, e.g.
-    a wider scale range for DOTA/xView tiles so that small objects are also seen enlarged."""
+    
     a = dict(cfg.get("augment", {}))
     if dataset_name is not None:
         a.update((a.pop("per_dataset", None) or {}).get(dataset_name, {}))
