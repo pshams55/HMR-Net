@@ -1,11 +1,3 @@
-"""Seesaw loss (Wang et al., CVPR 2021) for the Faster R-CNN box classifier.
-
-Long-tailed classification: for a sample of class i, the penalty that its loss puts on the logit of
-another foreground class j is
-  - reduced when j is rarer than i (mitigation factor (N_j / N_i)^p, N = cumulative sample counts), and
-  - increased when j currently scores higher than i (compensation factor (s_j / s_i)^q).
-Background RoIs use plain cross-entropy; the background column is never re-weighted.
-"""
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -35,8 +27,8 @@ class SeesawLoss(nn.Module):
                 s = F.softmax(lp.detach(), dim=1)
                 r = s / s.gather(1, yp[:, None]).clamp(min=self.eps)      # s_j / s_i
                 w = w * torch.where(r > 1, r.pow(self.q), torch.ones_like(r))
-            w[:, 0] = 1.0                                                  # background column unchanged
-            w.scatter_(1, yp[:, None], 1.0)                                # own class unchanged
+            w[:, 0] = 1.0                                                  
+            w.scatter_(1, yp[:, None], 1.0)                                
             logits = logits.clone()
             logits[pos] = lp + w.log()
         return F.cross_entropy(logits, labels)
@@ -46,8 +38,7 @@ _ACTIVE = {"loss": None}
 
 
 def install():
-    """Wraps torchvision's fastrcnn_loss so that the active SeesawLoss (if any) replaces the
-    classification term. HMRNet sets _ACTIVE["loss"] around its RoI-head call."""
+    
     from torchvision.models.detection import roi_heads as rh
 
     if getattr(rh.fastrcnn_loss, "_hmr_wrapped", False):
