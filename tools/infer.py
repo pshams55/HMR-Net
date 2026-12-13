@@ -8,10 +8,10 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from hmrnet.data.datasets import dataset_index  # noqa: E402
-from hmrnet.engine import build_model_and_labels  # noqa: E402
-from hmrnet.models.text_encoder import FrozenCLIPTextEncoder, PromptBank  # noqa: E402
-from hmrnet.utils import load_config  # noqa: E402
+from hmrnet.data.datasets import dataset_index  
+from hmrnet.engine import build_model_and_labels  
+from hmrnet.models.text_encoder import FrozenCLIPTextEncoder, PromptBank  
+from hmrnet.utils import load_config  
 
 
 def main():
