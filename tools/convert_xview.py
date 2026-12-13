@@ -1,5 +1,3 @@
-"""xView (geojson) -> 800x800 non-overlapping tiles in COCO json, with an image-level
-train/test split of the labelled training images."""
 import argparse
 import json
 import os
@@ -11,7 +9,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from hmrnet.data.coco_writer import CocoWriter, clip_box_to_tile, tile_origins  # noqa: E402
+from hmrnet.data.coco_writer import CocoWriter, clip_box_to_tile, tile_origins  
 
 Image.MAX_IMAGE_PIXELS = None
 
@@ -49,7 +47,7 @@ def load_boxes(geojson_path):
 
 
 def tile_split(image_ids, per_image, args, split):
-    stride = args.stride if split == "train" else None          # test tiles never overlap
+    stride = args.stride if split == "train" else None          
     out_name = f"xview_{split}{args.suffix}"
     tile_dir = os.path.join(args.out_dir, out_name)
     os.makedirs(tile_dir, exist_ok=True)
