@@ -14,29 +14,27 @@ pip install -r requirements.txt
 
 ## Data preparation
 
-All benchmarks are converted to COCO json with horizontal boxes. DOTA and xView are cut into 800x800 tiles:
-training tiles overlap (stride 600), test tiles do not overlap. DIOR and NWPU keep their images and are
-resized/padded to 800x800 by the model.
+All benchmarks are converted to COCO json with horizontal boxes.
 
 ```bash
-# DIOR (uses ImageSets/Main/{train,val,test}.txt)
+# DIOR
 python tools/convert_dior.py --root data/DIOR --out-dir data/coco
 python tools/make_dior_seen.py            
 
-# DOTA-v1.0 (train split for training, val split for testing)
+# DOTA-v1.0 
 python tools/convert_dota.py --root data/DOTA/train --out-dir data/coco --name dota_train_ov --stride 600
 python tools/convert_dota.py --root data/DOTA/val   --out-dir data/coco --name dota_val --keep-empty
 
-# xView (labelled training images split 80/20 at image level; the split is saved to xview_split.json)
+# xView 
 python tools/convert_xview.py --images data/xView/train_images --geojson data/xView/xView_train.geojson \
     --out-dir data/coco --test-ratio 0.2
 python tools/convert_xview.py --images data/xView/train_images --geojson data/xView/xView_train.geojson \
     --out-dir data/coco --test-ratio 0.2 --stride 600 --suffix _ov --splits train
 
-# NWPU VHR-10 (split saved to nwpu_split.json)
+# NWPU VHR-10
 python tools/convert_nwpu.py --root data/NWPU-VHR-10 --out-dir data/coco --test-ratio 0.3 --with-negatives
 
-# CLIP text embeddings of all class names (used by the CEM)
+# CLIP text embeddings of all class names
 python tools/encode_prompts.py --config configs/hmrnet_final.yaml
 ```
 
