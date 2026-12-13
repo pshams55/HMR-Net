@@ -5,12 +5,7 @@ from ..models.text_encoder import PromptBank
 
 
 class PromptSampler:
-    """Builds the prompt set used by the CEM for each training image.
 
-    Prompts of the classes present in the image come first (class-name prompt and,
-    when available, descriptive phrases), followed by prompts of other seen classes
-    until ``max_prompts`` is reached.
-    """
 
     def __init__(self, label_space, bank, max_prompts=16, phrases_file=None, seen_labels=None, template=None):
         self.label_space = label_space
