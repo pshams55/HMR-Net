@@ -78,8 +78,3 @@ python tools/infer.py --config configs/zsd_dior.yaml --checkpoint work_dirs/zsd_
 
 Prompts that are not in the cached bank are encoded with the frozen CLIP text encoder.
 
-
-## Acknowledgements
-
-We acknowledge torchvision, DETR, and CLIP for their open-source implementations.
-
