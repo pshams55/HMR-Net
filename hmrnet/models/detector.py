@@ -13,18 +13,7 @@ from .scene_routing import SceneExpertRouting
 
 
 class HMRNet(nn.Module):
-    """Hierarchical Modular Routing Network on an R50-FPN backbone.
-
-    backbone -> domain expert routing -> scene expert routing -> detection head
-
-    The detection head is Faster R-CNN (RPN + RoI heads, default) or a DETR-style
-    query-based head (``model.detector: detr``); both consume the same routed features.
-
-    Training stages (set with ``set_stage``):
-        1: shared backbone + detection head only (L_det)
-        2: + domain routing and CEKD (L_route, L_distill)
-        3: + scene routing and CEM (L_coh, L_align)
-    """
+    
 
     def __init__(self, num_classes, num_datasets, cfg):
         super().__init__()
@@ -127,10 +116,7 @@ class HMRNet(nn.Module):
         self.stage = 3
 
     def _load_coco_detector(self):
-        """Initialise backbone, FPN, RPN and box head from torchvision's COCO Faster R-CNN.
-
-        The class-specific predictor is left randomly initialised.
-        """
+        
         from torchvision.models.detection import FasterRCNN_ResNet50_FPN_Weights
 
         state = FasterRCNN_ResNet50_FPN_Weights.COCO_V1.get_state_dict(progress=True)
@@ -141,12 +127,12 @@ class HMRNet(nn.Module):
         self.stage = int(stage)
 
     def set_class_prompts(self, text_embeds):
-        """Prompt-guided head only: set the (C, D) class prompt embeddings."""
+        
         self.detector.roi_heads.box_predictor.set_class_embeddings(text_embeds)
 
     @torch.no_grad()
     def pooled_backbone_features(self, images):
-        """Average-pooled backbone features at the domain-routing reference level."""
+        
         images, _ = self.detector.transform(images)
         feats = self.detector.backbone(images.tensors)
         return DomainExpertRouting.descriptor(feats, self.domain.ref_level)
