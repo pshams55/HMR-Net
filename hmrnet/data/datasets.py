@@ -102,7 +102,7 @@ def build_dataset(cfg, label_space, name, split, transforms=None):
 
 
 def build_train_set(cfg, label_space, transforms):
-    """transforms: one callable for all datasets, or a dict dataset name -> callable."""
+    
     parts = [build_dataset(cfg, label_space, n, "train",
                            transforms.get(n) if isinstance(transforms, dict) else transforms)
              for n in cfg["train_datasets"]]
