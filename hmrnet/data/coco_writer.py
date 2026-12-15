@@ -33,7 +33,7 @@ class CocoWriter:
 
 
 def clip_box_to_tile(box, x0, y0, size, min_visible):
-    """Clips an absolute box to a tile; returns tile-relative box or None."""
+    
     x1, y1, x2, y2 = box
     area = max(0.0, x2 - x1) * max(0.0, y2 - y1)
     cx1, cy1 = max(x1, x0), max(y1, y0)
